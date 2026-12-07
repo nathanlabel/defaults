@@ -14,6 +14,22 @@ config.window_close_confirmation = 'NeverPrompt'
 -- Use Alt directly for terminal shortcuts; keep the standard Ctrl-Tab bindings.
 
 config.keys = {
+    -- Run the nearest project in a bottom pane, keeping Codex available above.
+    {
+        key = 'F1',
+        mods = 'ALT',
+        action = wezterm.action.SplitPane {
+            direction = 'Down',
+            size = { Percent = 35 },
+            command = {
+                args = {
+                    'python',
+                    wezterm.home_dir .. '/.config/wezterm/run-project.py',
+                    '--interactive',
+                },
+            },
+        },
+    },
     -- Common terminal actions. Default bindings remain available as aliases.
     { key = 'c', mods = 'ALT|SHIFT', action = wezterm.action.CopyTo 'Clipboard' },
     { key = 'v', mods = 'ALT|SHIFT', action = wezterm.action.PasteFrom 'Clipboard' },

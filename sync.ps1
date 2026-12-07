@@ -23,5 +23,6 @@ New-Item -ItemType Directory -Force -Path (Split-Path -Parent $weztermTarget) | 
 Copy-Item -LiteralPath (Join-Path $nvimSource 'init.lua') -Destination (Join-Path $nvimTarget 'init.lua') -Force
 Copy-Item -LiteralPath (Join-Path $nvimSource 'lazy-lock.json') -Destination (Join-Path $nvimTarget 'lazy-lock.json') -Force
 Copy-Item -LiteralPath $weztermSource -Destination $weztermTarget -Force
+Copy-Item -LiteralPath (Join-Path $env:USERPROFILE '.config\wezterm\run-project.py') -Destination (Join-Path $repoRoot 'wezterm\run-project.py') -Force
 
 git -C $repoRoot status --short
