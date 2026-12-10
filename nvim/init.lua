@@ -47,6 +47,35 @@ vim.keymap.set("n", "<F2>", function()
   run_npm_in_pane("start")
 end, { desc = "Start npm app in a WezTerm pane" })
 
+vim.keymap.set({ "n", "i" }, "<M-F5>", function()
+  local filename = vim.api.nvim_buf_get_name(0)
+  if vim.bo.buftype ~= "" or filename:lower():sub(-3) ~= ".py" then
+    vim.notify("Alt-F5 runs the current Python (.py) file", vim.log.levels.WARN)
+    return
+  end
+  if not vim.env.WEZTERM_PANE or vim.fn.executable("wezterm") == 0 then
+    vim.notify("Run Neovim inside WezTerm to open a Python pane", vim.log.levels.ERROR)
+    return
+  end
+  local saved, err = pcall(vim.cmd.update)
+  if not saved then
+    vim.notify("Could not save Python file: " .. tostring(err), vim.log.levels.ERROR)
+    return
+  end
+  vim.system({
+    "wezterm", "cli", "split-pane", "--pane-id", vim.env.WEZTERM_PANE,
+    "--bottom", "--percent", "35", "--cwd", vim.fn.fnamemodify(filename, ":h"), "--",
+    "python", vim.env.USERPROFILE .. "/.config/wezterm/run-project.py",
+    "--interactive", "--file", filename,
+  }, { text = true }, function(result)
+    if result.code ~= 0 then
+      vim.schedule(function()
+        vim.notify("Could not open Python pane: " .. (result.stderr or ""), vim.log.levels.ERROR)
+      end)
+    end
+  end)
+end, { desc = "Save and run current Python file in a WezTerm pane" })
+
 vim.keymap.set("n", "<leader>e", "<cmd>Explore<CR>", {
   desc = "Browse files",
   silent = true,

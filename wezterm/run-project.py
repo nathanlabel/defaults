@@ -77,15 +77,33 @@ def detect(start):
     return start, python_command(start, {})
 
 
+def detect_file(filename):
+    """Run a Python file using its nearest project environment."""
+    filename = Path(filename).resolve()
+    if filename.suffix.lower() != ".py" or not filename.is_file():
+        raise LaunchError(f"Not a Python file: {filename}")
+    for root in (filename.parent, *filename.parent.parents):
+        for relative in (".venv/Scripts/python.exe", ".venv/bin/python"):
+            interpreter = root / relative
+            if interpreter.is_file():
+                return root, [str(interpreter), str(filename)]
+        if (root / "pyproject.toml").is_file() or (root / "uv.lock").is_file():
+            return root, ["uv", "run", "python", str(filename)]
+        if (root / ".git").exists():
+            return root, [sys.executable, str(filename)]
+    return filename.parent, [sys.executable, str(filename)]
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--cwd", type=Path, default=Path.cwd())
     parser.add_argument("--dry-run", action="store_true")
     parser.add_argument("--interactive", action="store_true")
+    parser.add_argument("--file", type=Path, help="Run this Python file instead of the project entry point")
     args = parser.parse_args()
     result = 1
     try:
-        root, command = detect(args.cwd)
+        root, command = detect_file(args.file) if args.file else detect(args.cwd)
         print(f"Project: {root}", flush=True)
         print(f"Running: {subprocess.list2cmdline(command)}", flush=True)
         if args.dry_run:
@@ -95,6 +113,7 @@ def main():
             raise LaunchError(f"Command not found: {command[0]}. Install it or add it to PATH.")
         os.chdir(root)
         result = subprocess.call([executable, *command[1:]])
+        print(f"\nExited with code {result}", flush=True)
     except KeyboardInterrupt:
         print("\nStopped.")
         result = 130

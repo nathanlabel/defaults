@@ -29,6 +29,13 @@ Copy-Item -Force C:\repos\defaults\wezterm\run-project.py "$env:USERPROFILE\.con
 
 ## Run the current project
 
+In Neovim, press **Alt+F5** in normal or insert mode to save and run the current
+Python (`.py`) file in a bottom WezTerm pane. The runner uses the nearest
+`.venv`, otherwise `uv run python` for a `pyproject.toml`/`uv.lock` project,
+otherwise Python on PATH. It runs from the detected project root, or the
+file's directory for standalone scripts. Output and the exit code remain visible;
+press Enter to close the pane after the program finishes.
+
 Press **Alt+F1** in WezTerm to launch the nearest project in a bottom pane.
 This works while Codex or Neovim is running. The directory is inherited from
 the active pane; an internal Codex workspace change may not update it.
