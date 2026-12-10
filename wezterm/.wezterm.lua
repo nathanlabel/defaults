@@ -36,6 +36,19 @@ config.keys = {
         },
     },
     -- Common terminal actions. Default bindings remain available as aliases.
+    {
+        key = 'c',
+        mods = 'CTRL',
+        action = wezterm.action_callback(function(window, pane)
+            if window:get_selection_text_for_pane(pane) ~= '' then
+                window:perform_action(wezterm.action.CopyTo 'Clipboard', pane)
+                window:perform_action(wezterm.action.ClearSelection, pane)
+            else
+                window:perform_action(wezterm.action.SendKey { key = 'c', mods = 'CTRL' }, pane)
+            end
+        end),
+    },
+    { key = 'v', mods = 'CTRL', action = wezterm.action.PasteFrom 'Clipboard' },
     { key = 'c', mods = 'ALT|SHIFT', action = wezterm.action.CopyTo 'Clipboard' },
     { key = 'v', mods = 'ALT|SHIFT', action = wezterm.action.PasteFrom 'Clipboard' },
     { key = 'f', mods = 'ALT', action = wezterm.action.Search 'CurrentSelectionOrEmptyString' },
