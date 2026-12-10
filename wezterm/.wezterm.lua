@@ -11,6 +11,11 @@ config.font_size = 13.0
 
 config.hide_tab_bar_if_only_one_tab = false
 config.window_close_confirmation = 'NeverPrompt'
+-- Report cmd.exe's directory so new tabs/panes inherit it instead of a child
+-- process's directory (for example, a Neovim language server).
+config.set_environment_variables = {
+    PROMPT = '$E]7;file://localhost/$P$E\\$P$G',
+}
 -- Use Alt directly for terminal shortcuts; keep the standard Ctrl-Tab bindings.
 
 config.keys = {
